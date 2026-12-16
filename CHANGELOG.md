@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+- The size of the static buffer for value profile data (8 KiB by default) can
+  now be set at build time by defining `VP_BUFFER_SIZE`, e.g. through
+  `CFLAGS_<target>`. A size of 0 removes the buffer, which saves 8 KiB of RAM
+  in programs that do not need value profiling, such as coverage builds.
+
 ## v0.3.9 - 2026-08-14
 
 - Upgraded the bundled profiling runtime to LLVM 23.1 and raw profile format
