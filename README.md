@@ -105,6 +105,25 @@ export RUSTFLAGS="-Cprofile-use=output.profdata"
 cargo build --target x86_64-unknown-linux-gnu --release
 ```
 
+## Reducing memory usage
+
+The profiling runtime reserves an 8 KiB static buffer to stage value profile
+data (such as indirect call targets) before passing it to the sink. Code
+coverage (`-Cinstrument-coverage`) never uses it, but it is still linked.
+
+On targets where RAM is scarce you can shrink or remove it by defining
+`VP_BUFFER_SIZE` when the runtime is compiled. With a size of 0 there is no
+buffer and value profile data, if any, is passed straight to the sink in smaller
+pieces. The profile is the same.
+
+The runtime is built with the `cc` crate, so the definition can be passed
+through its [environment variables], for example in `.cargo/config.toml`:
+
+```toml
+[env]
+CFLAGS_thumbv7em_none_eabihf = "-DVP_BUFFER_SIZE=0"
+```
+
 ## [Change log](CHANGELOG.md)
 
 ## License

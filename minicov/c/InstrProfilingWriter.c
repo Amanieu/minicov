@@ -18,8 +18,16 @@
 
 COMPILER_RT_VISIBILITY void (*FreeHook)(void *) = NULL;
 static ProfBufferIO TheBufferIO;
-#define VP_BUFFER_SIZE 8 * 1024
+/* Can be overridden at build time. With 0, lprofBufferIOWrite passes value
+ * profile data straight to the writer. */
+#ifndef VP_BUFFER_SIZE
+#define VP_BUFFER_SIZE (8 * 1024)
+#endif
+#if VP_BUFFER_SIZE > 0
 static uint8_t BufferIOBuffer[VP_BUFFER_SIZE];
+#else
+static uint8_t BufferIOBuffer[1]; /* Only gives the empty buffer an address. */
+#endif
 static InstrProfValueData VPDataArray[16];
 static uint32_t VPDataArraySize = sizeof(VPDataArray) / sizeof(*VPDataArray);
 
@@ -61,7 +69,7 @@ lprofCreateBufferIO(ProfDataWriter *FileWriter) {
   uint32_t BufferSize = VPBufferSize;
   if (!Buffer) {
     Buffer = &BufferIOBuffer[0];
-    BufferSize = sizeof(BufferIOBuffer);
+    BufferSize = VP_BUFFER_SIZE;
   }
   llvmInitBufferIO(&TheBufferIO, FileWriter, Buffer, BufferSize);
   return &TheBufferIO;
